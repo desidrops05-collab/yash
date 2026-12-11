@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17130f">
+<title>Indian House | Order Menu</title>
+<meta name="claude:search" content="A mobile ordering page for Indian House, an Indian restaurant. Add dishes to a cart, enter a table number and send the order on WhatsApp. Dark and gold design with prices in Indian rupees. Also known as a table-ordering menu.">
+<style>
+:root{--bg:#17130f;--panel:#241d16;--panel2:#2d241a;--gold:#e7b85d;--cream:#fff4df;--muted:#b9aa94;--green:#25D366;--line:#51402d}
+*{box-sizing:border-box}
+body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:radial-gradient(ellipse at top,#382719 0%,var(--bg) 55%);color:var(--cream);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.page{width:min(100%,580px);margin:auto;padding:22px 16px 110px}
+header{text-align:center;padding:20px 8px 28px}
+.mark{width:62px;height:62px;margin:0 auto 13px;border:1px solid #9e7338;border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:28px}
+.eyebrow{color:var(--gold);font-size:10px;letter-spacing:4px;text-transform:uppercase;font-weight:800}
+h1{margin:8px 0 6px;font:600 clamp(38px,10vw,50px) Georgia,serif}
+.subtitle{color:var(--muted);font-size:14px;margin:0}
+.rule{width:60px;height:2px;background:var(--gold);margin:20px auto 0}
+h2{font:500 23px Georgia,serif;color:var(--gold);margin:0 0 14px}
+.cart{position:fixed;left:0;right:0;bottom:0;z-index:20;max-height:85vh;overflow-y:auto;background:#201a14;border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px #0008;transform:translateY(105%);transition:transform .25s ease}
+.cart.open{transform:none}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--green);color:#082b16;padding:14px 18px calc(14px + env(safe-area-inset-bottom,0px));font-weight:800;cursor:pointer;transform:translateY(105%);transition:transform .25s ease}
+.bar.show{transform:none}
+.close{background:none;border:0;color:var(--muted);font-size:20px;cursor:pointer}
+.menu{background:linear-gradient(145deg,#2b231b,#201a14);border:1px solid var(--line);border-radius:16px;padding:6px 17px;margin:12px 0;box-shadow:0 8px 24px #0003}
+.menu-row{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid #493a2a}
+.menu-row:last-child{border-bottom:0}
+.menu-name{font-weight:650;font-size:16px}
+.menu-right{display:flex;align-items:center;gap:12px}
+.menu-price{color:var(--gold);font-weight:800;white-space:nowrap}
+.add-sm{background:var(--green);color:#082b16;border:0;border-radius:8px;font-weight:800;width:32px;height:32px;font-size:18px;cursor:pointer}
+.dish-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.dish h3{font:600 20px Georgia,serif;margin:0}
+.price{color:var(--gold);font-weight:800;white-space:nowrap}
+.dish p{color:var(--muted);font-size:13px;line-height:1.5;margin:7px 0 15px}
+.add,.qty button,.checkout{border:0;border-radius:10px;font-weight:800;cursor:pointer}
+.add{background:var(--green);color:#082b16;padding:11px 16px;width:100%;font-size:14px}
+.add:active,.checkout:active{transform:scale(.99)}
+
+.cart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.cart-head h2{margin:0}
+.count{background:#49351f;color:var(--gold);border-radius:30px;padding:4px 10px;font-size:12px;font-weight:700}
+.empty{color:var(--muted);font-size:14px;text-align:center;padding:12px 0}
+.cart-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #493a2a}
+.cart-row:last-of-type{border-bottom:0}
+.item-name{font-weight:650}
+.item-sub{font-size:12px;color:var(--muted);margin-top:3px}
+.qty{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.qty button{width:28px;height:28px;background:#49351f;color:var(--cream);font-size:17px}
+.total{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:14px;margin-top:8px;font-weight:800;font-size:17px}
+.total strong{color:var(--gold)}
+label{display:block;color:var(--muted);font-size:13px;margin:17px 0 7px}
+input{width:100%;padding:13px 14px;border-radius:10px;border:1px solid var(--line);background:#17130f;color:var(--cream);font:inherit;outline:none}
+input:focus{border-color:var(--gold)}
+.checkout{width:100%;margin-top:17px;padding:14px;background:var(--green);color:#082b16;font-size:15px}
+.checkout:disabled{opacity:.45;cursor:not-allowed}
+.err{color:#ff9d8a;font-size:13px;margin:12px 0 0}
+.err[hidden]{display:none}
+.hint{font-size:11px;color:var(--muted);line-height:1.5;margin:10px 0 0}
+footer{text-align:center;color:#9d8d77;font-size:12px;margin-top:26px;line-height:1.7}
+footer strong{color:var(--gold)}
+</style>
+</head>
+<body>
+<main class="page">
+<header>
+  <div class="mark" aria-hidden="true">✦</div>
+  <div class="eyebrow">Authentic taste · Made with love</div>
+  <h1>Indian House</h1>
+  <p class="subtitle">A little spice, a lot of comfort.</p>
+  <div class="rule"></div>
+</header>
+
+<section aria-labelledby="menu-title">
+<h2 id="menu-title">Our Menu</h2>
+<div class="menu" id="menu-list"></div>
+</section>
+
+<div class="bar" id="bar" onclick="toggleCart()"><span id="bar-count">0 items</span><span>View order · <strong id="bar-total">₹0</strong></span></div>
+<section class="cart" id="cart" aria-labelledby="cart-title">
+  <div class="cart-head"><h2 id="cart-title">Your Cart</h2><span class="count" id="cart-count">0 items</span><button type="button" class="close" aria-label="Close order" onclick="toggleCart()">✕</button></div>
+  <div id="cart-items" aria-live="polite"><div class="empty">Your cart is empty. Add a dish to get started.</div></div>
+  <div class="total"><span>Total</span><strong id="total">₹0</strong></div>
+  <label for="table-number">Table number</label>
+  <input id="table-number" type="text" inputmode="numeric" maxlength="8" placeholder="Enter your table number">
+  <p class="err" id="err" role="alert" hidden></p>
+  <button class="checkout" id="checkout" onclick="checkout()" disabled>Checkout on WhatsApp</button>
+  <p class="hint">Your order and table number will be sent to Indian House on WhatsApp. Please review the message before sending.</p>
+</section>
+<footer><strong>Indian House</strong><br>Freshly prepared. Happily served.</footer>
+</main>
+
+<script>
+const dishes = {
+  samosa: {name: "Veg Samosa (2 pcs)", price: 40},
+  paneerpakora: {name: "Paneer Pakora", price: 60},
+  chickenpakora: {name: "Chicken Pakora", price: 80},
+  dal: {name: "Dal Tadka", price: 100},
+  alugobi: {name: "Aloo Gobi", price: 120},
+  vegbiryani: {name: "Veg Biryani", price: 130},
+  pbm: {name: "Paneer Butter Masala", price: 150},
+  chickencurry: {name: "Chicken Curry", price: 160},
+  chickenbiryani: {name: "Chicken Biryani", price: 180}
+};
+const cart = {};
+const money = amount => "₹" + amount.toLocaleString("en-IN");
+
+function renderMenu() {
+  document.getElementById("menu-list").innerHTML = Object.keys(dishes).map(id => `
+    <div class="menu-row" role="button" tabindex="0" onclick="addToCart('${id}')">
+      <div class="menu-name">${dishes[id].name}</div>
+      <span class="menu-price">${money(dishes[id].price)}</span>
+    </div>`).join("");
+}
+renderMenu();
+
+function addToCart(id) {
+  cart[id] = (cart[id] || 0) + 1;
+  renderCart();
+}
+function changeQty(id, change) {
+  cart[id] = (cart[id] || 0) + change;
+  if (cart[id] <= 0) delete cart[id];
+  renderCart();
+}
+function renderCart() {
+  const container = document.getElementById("cart-items");
+  const ids = Object.keys(cart);
+  const itemCount = ids.reduce((sum, id) => sum + cart[id], 0);
+  const total = ids.reduce((sum, id) => sum + cart[id] * dishes[id].price, 0);
+  document.getElementById("cart-count").textContent = itemCount + (itemCount === 1 ? " item" : " items");
+  document.getElementById("total").textContent = money(total);
+  document.getElementById("checkout").disabled = itemCount === 0;
+  document.getElementById("bar-count").textContent = itemCount + (itemCount === 1 ? " item" : " items");
+  document.getElementById("bar-total").textContent = money(total);
+  document.getElementById("bar").classList.toggle("show", itemCount > 0);
+  if (!itemCount) document.getElementById("cart").classList.remove("open");
+
+  if (!ids.length) {
+    container.innerHTML = '<div class="empty">Your cart is empty. Add a dish to get started.</div>';
+    return;
+  }
+  container.innerHTML = ids.map(id => `
+    <div class="cart-row">
+      <div><div class="item-name">${dishes[id].name}</div>
+      <div class="item-sub">${money(dishes[id].price)} each · ${money(dishes[id].price * cart[id])}</div></div>
+      <div class="qty">
+        <button type="button" aria-label="Remove one ${dishes[id].name}" onclick="changeQty('${id}',-1)">−</button>
+        <strong>${cart[id]}</strong>
+        <button type="button" aria-label="Add one ${dishes[id].name}" onclick="changeQty('${id}',1)">＋</button>
+      </div>
+    </div>`).join("");
+}
+function toggleCart() {
+  document.getElementById("cart").classList.toggle("open");
+}
+function showErr(t) {
+  const e = document.getElementById("err");
+  e.textContent = t;
+  e.hidden = false;
+}
+function checkout() {
+  document.getElementById("err").hidden = true;
+  const table = document.getElementById("table-number").value.trim();
+  if (!Object.keys(cart).length) {
+    showErr("Please add at least one dish to your cart.");
+    return;
+  }
+  if (!table) {
+    showErr("Please enter your table number.");
+    document.getElementById("table-number").focus();
+    return;
+  }
+  const ids = Object.keys(cart);
+  const now = new Date();
+  const p2 = n => String(n).padStart(2, "0");
+  const billNo = "IH-" + String(now.getFullYear()).slice(2) + p2(now.getMonth() + 1) + p2(now.getDate()) + "-" + p2(now.getHours()) + p2(now.getMinutes()) + p2(now.getSeconds());
+  const date = p2(now.getDate()) + "/" + p2(now.getMonth() + 1) + "/" + now.getFullYear();
+  const time = p2(now.getHours()) + ":" + p2(now.getMinutes());
+  const lines = ids.map((id, i) =>
+    `${i + 1}. ${dishes[id].name}\n     ${cart[id]} x ${money(dishes[id].price)} = ${money(dishes[id].price * cart[id])}`
+  );
+  const itemCount = ids.reduce((sum, id) => sum + cart[id], 0);
+  const total = ids.reduce((sum, id) => sum + dishes[id].price * cart[id], 0);
+  const bar = "------------------------------";
+  const message = [
+    "*INDIAN HOUSE*",
+    "*Bill / Receipt*",
+    bar,
+    `Bill No: ${billNo}`,
+    `Date: ${date}   Time: ${time}`,
+    `Table No: ${table}`,
+    bar,
+    ...lines,
+    bar,
+    `Total items: ${itemCount}`,
+    `*TOTAL AMOUNT: ${money(total)}*`,
+    bar,
+    "Payment: Pending",
+    "Thank you for dining with us!"
+  ].join("\n");
+  const whatsappUrl = "https://wa.me/919916721589?text=" + encodeURIComponent(message);
+  window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+}
+</script>
+</body>
+</html>
